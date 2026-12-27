@@ -1,0 +1,21 @@
+name: Check website
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Playwright for the runner's Chrome
+        run: npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.64.0
+      - name: Check pages, links and responsive layouts
+        run: NODE_PATH="$RUNNER_TEMP/node_modules" node .github/check-site.cjs
