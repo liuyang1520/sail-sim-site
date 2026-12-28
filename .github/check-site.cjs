@@ -37,6 +37,8 @@ async function checkSite(browser) {
     for (const target of targets) links.add(target);
 
     if (path === '') {
+      await page.locator('.hero a[href="#whats-new"]').click();
+      await page.locator('#whats-new .chart-preview img').evaluate(img => img.decode());
       for (const section of ['.hero', '.final-cta']) {
         const button = page.locator(section + ' .button-primary');
         assert.equal(await button.getAttribute('href'), store);
@@ -45,7 +47,10 @@ async function checkSite(browser) {
     }
     if (path === 'support/') {
       assert.equal(await page.locator('.signal-card a').getAttribute('href'), store);
-      for (const id of ['anchoring', 'deferred-decisions', 'save-recovery']) {
+      for (const id of [
+        'anchoring', 'deferred-decisions', 'save-recovery',
+        'chart-plotting', 'adjust-estimate', 'clock-modes',
+      ]) {
         const faq = page.locator('details#' + id);
         await faq.locator('summary').click();
         assert.ok(await faq.locator('.answer').isVisible(), id);
